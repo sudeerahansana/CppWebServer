@@ -1,0 +1,19 @@
+# CMake & build directories
+build/
+out/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+
+# Binaries & object files
+*.exe
+*.o
+*.obj
+*.a
+*.lib
+
+# IDE / OS
+.vscode/
+.DS_Store
+Thumbs.db

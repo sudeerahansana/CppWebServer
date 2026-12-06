@@ -10,7 +10,7 @@ Networking::ConnectingSocket::ConnectingSocket(int domain, int service, int prot
 }
 
 //Definition of networkConnect function for ConnectingSocket Class
-int Networking::ConnectingSocket::networkConnect(int sock, const struct sockaddr_in& address) 
+int Networking::ConnectingSocket::networkConnect(int sockFd, const struct sockaddr_in& address) 
 {
-    return connect(sock, reinterpret_cast<const struct sockaddr*>(&address), sizeof(address));
+    return connect(sockFd, reinterpret_cast<const struct sockaddr*>(&address), sizeof(address));
 }

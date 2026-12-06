@@ -94,3 +94,25 @@ int Networking::NetworkSocket::getSocket()
 {
     return sock;
 }
+
+// In NetworkSocket implementation (.cpp)
+void Networking::NetworkSocket::closeSocket()
+{
+    SOCKET rawSock = static_cast<SOCKET>(sock);
+    if (rawSock != INVALID_SOCKET) {
+        // 1. Unconnected/listening sockets may return WSAENOTCONN (10057) on shutdown().
+        // 2. Not thread-safe if another thread uses/closes the socket concurrently or reuses the handle.
+        // 3. Storing 64-bit SOCKET in a 32-bit int risks narrowing/truncation on 64-bit targets.
+        // 4. Fails with WSANOTINITIALISED (10093) if ~WinsockGuard() runs before ~NetworkSocket().
+
+        // Listening/unbound sockets may return WSAENOTCONN (10057) on shutdown; ignore if not connected.
+        shutdown(rawSock, SD_BOTH);
+        closesocket(rawSock);
+        sock = static_cast<int>(INVALID_SOCKET);
+    }
+}
+
+Networking::NetworkSocket::~NetworkSocket()
+{
+    closeSocket();
+}

@@ -11,7 +11,6 @@ namespace Networking
         private:
             struct sockaddr_in address;  //Type [struct sockaddr_in] for C compatibility 
             int sock;
-            int connection;
 
         public:
             //Constructor
@@ -20,14 +19,10 @@ namespace Networking
             //Virtual Function to connect to a network.
             virtual int networkConnect(int sock, const struct sockaddr_in& address) = 0;
             
-            void testConnection(int connToTest);
+            void testConnection(int connToTest); //Better to call right after socket operation to check for errors in socket creation and connection
 
             //Getters
             struct sockaddr_in getAddress();
             int getSocket();
-            int getConnection();
-
-            //Setters
-            void setConnection(int conn);
     };
 }

@@ -5,8 +5,8 @@ Networking::ConnectingSocket::ConnectingSocket(int domain, int service, int prot
     : NetworkSocket(domain, service, protocol, port, networkInterface) 
 {
     //Establish Connection
-    setConnection(networkConnect(getSocket(), getAddress()));
-    testConnection(getConnection());
+    int connectResult = networkConnect(getSocket(), getAddress());
+    testConnection(connectResult);
 }
 
 //Definition of networkConnect function for ConnectingSocket Class

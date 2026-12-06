@@ -1,12 +1,14 @@
 #include "BindingSocket.h"
+using namespace std;
 
 //Constructor for BindingSocket Class
 Networking::BindingSocket::BindingSocket(int domain, int service, int protocol, int port, u_long networkInterface)
     : NetworkSocket(domain, service, protocol, port, networkInterface) 
 {
     //Establish Connection
-    setConnection(networkConnect(getSocket(), getAddress()));
-    testConnection(getConnection());
+    int bindResult = networkConnect(getSocket(), getAddress());
+    testConnection(bindResult);
+    cout << "Binding Socket Connection Successful!" << endl;
 }
 
 //Definition of networkConnect function for BindingSocket Class
@@ -18,7 +20,8 @@ int Networking::BindingSocket::networkConnect(int sock, const struct sockaddr_in
 
     //Modern C++ style cast
     return bind(sock, reinterpret_cast<const struct sockaddr*>(&address), sizeof(address));
-
+    //returns 0 on success, or -1 on failure.
+    
     //In socket programming, we rarely fill in `struct sockaddr` by hand because 
     //packing a port and 32-bit IPv4 address into a raw char sa_data[14] buffer is error-prone. 
     //Instead:Fill struct sockaddr_in using its named fields (sin_family, sin_port, sin_addr).

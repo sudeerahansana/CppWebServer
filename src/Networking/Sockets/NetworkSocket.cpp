@@ -1,8 +1,61 @@
 #include "NetworkSocket.h"
+using namespace std;
+
+namespace Networking::Sockets::Detail {
+
+    class WinsockGuard {
+        public:
+            // Prevent copying a WinsockGuard instance by value
+            // Avoid duplicate WSACleanup() calls when temporary copies go out of scope
+            WinsockGuard(const WinsockGuard&) = delete;
+
+            // Disallow assigning one WinsockGuard over another
+            // Keep global Winsock lifetime tied to a single non-copyable guard instance
+            WinsockGuard& operator=(const WinsockGuard&) = delete;
+
+            static WinsockGuard& instance() {
+                static WinsockGuard guard;
+                return guard;
+            }
+
+            bool isInitialized() const noexcept {
+                return initialized_;
+            }
+
+            int errorCode() const noexcept {
+                return errorCode_;
+            }
+
+        private:
+            WSADATA wsaData_{};
+            int errorCode_ = 0;
+            bool initialized_ = false;
+
+            WinsockGuard() {
+                errorCode_ = WSAStartup(MAKEWORD(2, 2), &wsaData_);
+                initialized_ = (errorCode_ == 0);
+            }
+
+            ~WinsockGuard() {
+                cout << "Cleaning up Winsock resources..." << endl;
+                if (initialized_) {
+                    WSACleanup();
+                }
+            }
+    };
+} // namespace Networking::Sockets::Detail
+
 
 //Default Constructor for NetworkSocket Class
 Networking::NetworkSocket::NetworkSocket(int domain, int type, int protocol, int port, u_long networkInterface)
 {
+    const auto& wsa = Sockets::Detail::WinsockGuard::instance();
+    if (!wsa.isInitialized()) {
+        sock = static_cast<int>(INVALID_SOCKET);
+        cerr << "WSAStartup failed with error code: " << wsa.errorCode() << endl;
+        exit(EXIT_FAILURE); //C++ runtime runs static/global destruction
+    }
+
     //Define Address Structure for Socket Binding
     address.sin_family = domain;
     address.sin_port = htons(port); //htons() to consistent header interpretation across different Host CPU architectures (Little Endian vs Big Endian)
@@ -19,8 +72,15 @@ void Networking::NetworkSocket::testConnection(int connToTest)
     //Check if the socket or connection, created properly, if not print error and exit
     if (connToTest < 0)
     {
-        perror("Connection Failed");
+        #ifdef _WIN32
+                int err = WSAGetLastError();
+        #else
+                int err = errno;
+        #endif
+        cerr << "Connection Failed. Error code: " << err << endl;
         exit(EXIT_FAILURE);
+        //std::_Exit() or std::abort(), OS process teardown handles memory reclamation automatically.
+        //stack unwinding and static destructors are skipped
     }
 }
 
@@ -33,15 +93,4 @@ struct sockaddr_in Networking::NetworkSocket::getAddress()
 int Networking::NetworkSocket::getSocket()
 {
     return sock;
-}
-
-int Networking::NetworkSocket::getConnection()
-{
-    return connection;
-}
-
-//Setters for NetworkSocket Class
-void Networking::NetworkSocket::setConnection(int conn)
-{
-    connection = conn;
 }

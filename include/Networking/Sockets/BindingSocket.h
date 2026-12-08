@@ -7,9 +7,6 @@ namespace Networking
 {
     class BindingSocket : public NetworkSocket
     {
-        private:
-            
-
         public:
             //Constructor
             BindingSocket(int domain, int service, int protocol, int port, u_long networkInterface);

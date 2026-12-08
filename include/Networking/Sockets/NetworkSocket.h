@@ -9,8 +9,8 @@ namespace Networking
     class NetworkSocket
     {
         private:
-            struct sockaddr_in address;  //Type [struct sockaddr_in] for C compatibility 
-            int sock;
+            struct sockaddr_in m_address;  //Type [struct sockaddr_in] for C compatibility 
+            int m_sock;
             void closeSocket();
 
         public:

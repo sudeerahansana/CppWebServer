@@ -51,19 +51,19 @@ Networking::NetworkSocket::NetworkSocket(int domain, int type, int protocol, int
 {
     const auto& wsa = Sockets::Detail::WinsockGuard::instance();
     if (!wsa.isInitialized()) {
-        sock = static_cast<int>(INVALID_SOCKET);
+        m_sock = static_cast<int>(INVALID_SOCKET);
         cerr << "WSAStartup failed with error code: " << wsa.errorCode() << endl;
         exit(EXIT_FAILURE); //C++ runtime runs static/global destruction
     }
 
     //Define Address Structure for Socket Binding
-    address.sin_family = domain;
-    address.sin_port = htons(port); //htons() to consistent header interpretation across different Host CPU architectures (Little Endian vs Big Endian)
-    address.sin_addr.s_addr = htonl(networkInterface);
+    m_address.sin_family = domain;
+    m_address.sin_port = htons(port); //htons() to consistent header interpretation across different Host CPU architectures (Little Endian vs Big Endian)
+    m_address.sin_addr.s_addr = htonl(networkInterface);
     
     //Establish Socket
-    sock = socket(domain, type, protocol);
-    testConnection(sock);
+    m_sock = socket(domain, type, protocol);
+    testConnection(m_sock);
 }
 
 //Test Connection Function to Check for Errors in Socket Creation and Connection
@@ -87,18 +87,18 @@ void Networking::NetworkSocket::testConnection(int connToTest)
 //Getters for NetworkSocket Class
 struct sockaddr_in Networking::NetworkSocket::getAddress()
 {
-    return address;
+    return m_address;
 }
 
 int Networking::NetworkSocket::getSocket()
 {
-    return sock;
+    return m_sock;
 }
 
 // In NetworkSocket implementation (.cpp)
 void Networking::NetworkSocket::closeSocket()
 {
-    SOCKET rawSock = static_cast<SOCKET>(sock);
+    SOCKET rawSock = static_cast<SOCKET>(m_sock);
     if (rawSock != INVALID_SOCKET) {
         // 1. Unconnected/listening sockets may return WSAENOTCONN (10057) on shutdown().
         // 2. Not thread-safe if another thread uses/closes the socket concurrently or reuses the handle.
@@ -108,7 +108,7 @@ void Networking::NetworkSocket::closeSocket()
         // Listening/unbound sockets may return WSAENOTCONN (10057) on shutdown; ignore if not connected.
         shutdown(rawSock, SD_BOTH);
         closesocket(rawSock);
-        sock = static_cast<int>(INVALID_SOCKET);
+        m_sock = static_cast<int>(INVALID_SOCKET);
     }
 }
 

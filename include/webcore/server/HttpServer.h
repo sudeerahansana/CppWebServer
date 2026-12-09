@@ -1,15 +1,14 @@
 #pragma once
 
-#include "Server.h"
-#include <iostream>
+#include <webcore/server/Server.h>
 
-namespace Networking
+namespace webcore::server
 {
     class HttpServer : public Server
     {
         private:
             char m_buffer[30000] = {0};  //Zero-initialized Buffer to store incoming HTTP requests
-            int m_newSocket;  //Socket descriptor for the accepted connection
+            webcore::net::native_handle_t m_newSocket = webcore::net::invalid_handle;  //Socket descriptor for the accepted connection
             
             void accepter() override;  //Override the accepter function to accept incoming HTTP connections
             void handler() override;  //Override the handler function to handle incoming HTTP requests

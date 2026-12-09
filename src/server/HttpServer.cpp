@@ -1,13 +1,14 @@
-#include "HttpServer.h"
-using namespace std;
+#include <webcore/server/HttpServer.h>
+#include <iostream>
+#include <cstring>
 
-Networking::HttpServer::HttpServer(int domain, int service, int protocol, int port, u_long networkInterface, int bklg)
+webcore::server::HttpServer::HttpServer(int domain, int service, int protocol, int port, u_long networkInterface, int bklg)
     : Server(domain, service, protocol, port, networkInterface, bklg) 
 {
     launch();
 }
 
-void Networking::HttpServer::accepter()
+void webcore::server::HttpServer::accepter()
 {
     struct sockaddr_in address=getListeningSocket()->getAddress();
     int addrlen = sizeof(address);
@@ -16,14 +17,14 @@ void Networking::HttpServer::accepter()
     recv(m_newSocket, m_buffer, sizeof(m_buffer), 0);
 }
 
-void Networking::HttpServer::handler()
+void webcore::server::HttpServer::handler()
 {
     //Handle incoming request
-    cout << "Incoming Request: " << endl;
-    cout << m_buffer << endl;
+    std::cout << "Incoming Request: " << std::endl;
+    std::cout << m_buffer << std::endl;
 }
 
-void Networking::HttpServer::responder()
+void webcore::server::HttpServer::responder()
 {
     //Send response back to client
     const char* httpResponse = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 13\r\n\r\nHello, World!";
@@ -31,9 +32,9 @@ void Networking::HttpServer::responder()
     closesocket(m_newSocket);
 }
 
-void Networking::HttpServer::launch()
+void webcore::server::HttpServer::launch()
 {
-    cout << "HTTP Server is running..." << endl;
+    std::cout << "HTTP Server is running..." << std::endl;
     while (true)
     {
         accepter();

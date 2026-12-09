@@ -1,7 +1,7 @@
-#include "ConnectingSocket.h"
+#include <webcore/net/ConnectingSocket.h>
 
 //Constructor for ConnectingSocket Class
-Networking::ConnectingSocket::ConnectingSocket(int domain, int service, int protocol, int port, u_long networkInterface)
+webcore::net::ConnectingSocket::ConnectingSocket(int domain, int service, int protocol, int port, u_long networkInterface)
     : NetworkSocket(domain, service, protocol, port, networkInterface) 
 {
     //Establish Connection
@@ -10,7 +10,7 @@ Networking::ConnectingSocket::ConnectingSocket(int domain, int service, int prot
 }
 
 //Definition of networkConnect function for ConnectingSocket Class
-int Networking::ConnectingSocket::networkConnect(int sockFd, const struct sockaddr_in& address) 
+int webcore::net::ConnectingSocket::networkConnect(native_handle_t  sockFd, const struct sockaddr_in& address) 
 {
     return connect(sockFd, reinterpret_cast<const struct sockaddr*>(&address), sizeof(address));
 }

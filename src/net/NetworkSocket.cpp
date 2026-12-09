@@ -1,7 +1,8 @@
-#include "NetworkSocket.h"
-using namespace std;
+#include <webcore/net/NetworkSocket.h>
+#include <iostream>
+#include <system_error>
 
-namespace Networking::Sockets::Detail {
+namespace webcore::net::detail {
 
     class WinsockGuard {
         public:
@@ -37,23 +38,21 @@ namespace Networking::Sockets::Detail {
             }
 
             ~WinsockGuard() {
-                cout << "Cleaning up Winsock resources..." << endl;
+                std::cout << "Cleaning up Winsock resources..." << std::endl;
                 if (initialized_) {
                     WSACleanup();
                 }
             }
     };
-} // namespace Networking::Sockets::Detail
+} // namespace webcore::net::detail
 
 
 //Default Constructor for NetworkSocket Class
-Networking::NetworkSocket::NetworkSocket(int domain, int type, int protocol, int port, u_long networkInterface)
+webcore::net::NetworkSocket::NetworkSocket(int domain, int type, int protocol, int port, u_long networkInterface)
 {
-    const auto& wsa = Sockets::Detail::WinsockGuard::instance();
+    const auto& wsa = detail::WinsockGuard::instance();
     if (!wsa.isInitialized()) {
-        m_sock = static_cast<int>(INVALID_SOCKET);
-        cerr << "WSAStartup failed with error code: " << wsa.errorCode() << endl;
-        exit(EXIT_FAILURE); //C++ runtime runs static/global destruction
+        throw std::system_error(wsa.errorCode(), std::system_category(), "WSAStartup failed");
     }
 
     //Define Address Structure for Socket Binding
@@ -63,11 +62,13 @@ Networking::NetworkSocket::NetworkSocket(int domain, int type, int protocol, int
     
     //Establish Socket
     m_sock = socket(domain, type, protocol);
-    testConnection(m_sock);
+    if (m_sock == invalid_handle) {
+        throw std::system_error(WSAGetLastError(), std::system_category(), "socket creation failed");
+    }
 }
 
 //Test Connection Function to Check for Errors in Socket Creation and Connection
-void Networking::NetworkSocket::testConnection(int connToTest)
+void webcore::net::NetworkSocket::testConnection(int connToTest)
 {
     //Check if the socket or connection, created properly, if not print error and exit
     if (connToTest < 0)
@@ -77,42 +78,51 @@ void Networking::NetworkSocket::testConnection(int connToTest)
         #else
                 int err = errno;
         #endif
-        cerr << "Connection Failed. Error code: " << err << endl;
-        exit(EXIT_FAILURE);
+        throw std::system_error(err, std::system_category(), "socket operation failed");
+
         //std::_Exit() or std::abort(), OS process teardown handles memory reclamation automatically.
         //stack unwinding and static destructors are skipped
     }
 }
 
 //Getters for NetworkSocket Class
-struct sockaddr_in Networking::NetworkSocket::getAddress()
+struct sockaddr_in webcore::net::NetworkSocket::getAddress()
 {
     return m_address;
 }
 
-int Networking::NetworkSocket::getSocket()
+// The return type is written as webcore::net::native_handle_t (not just native_handle_t)
+// because the compiler reads the return type BEFORE it sees "webcore::net::NetworkSocket::".
+// Class/namespace scope only starts at the qualified name, so an unqualified
+// return type would be looked up in the global namespace and not found.
+webcore::net::native_handle_t webcore::net::NetworkSocket::getSocket()
 {
     return m_sock;
 }
 
 // In NetworkSocket implementation (.cpp)
-void Networking::NetworkSocket::closeSocket()
+void webcore::net::NetworkSocket::closeSocket()
 {
-    SOCKET rawSock = static_cast<SOCKET>(m_sock);
+    /* SOCKET rawSock = static_cast<SOCKET>(m_sock);
     if (rawSock != INVALID_SOCKET) {
         // 1. Unconnected/listening sockets may return WSAENOTCONN (10057) on shutdown().
         // 2. Not thread-safe if another thread uses/closes the socket concurrently or reuses the handle.
-        // 3. Storing 64-bit SOCKET in a 32-bit int risks narrowing/truncation on 64-bit targets.
-        // 4. Fails with WSANOTINITIALISED (10093) if ~WinsockGuard() runs before ~NetworkSocket().
+        // 3. Fails with WSANOTINITIALISED (10093) if ~WinsockGuard() runs before ~NetworkSocket().
 
         // Listening/unbound sockets may return WSAENOTCONN (10057) on shutdown; ignore if not connected.
         shutdown(rawSock, SD_BOTH);
         closesocket(rawSock);
         m_sock = static_cast<int>(INVALID_SOCKET);
+    } */
+
+    if (m_sock != invalid_handle) {
+        shutdown(m_sock, SD_BOTH);
+        closesocket(m_sock);
+        m_sock = invalid_handle;
     }
 }
 
-Networking::NetworkSocket::~NetworkSocket()
+webcore::net::NetworkSocket::~NetworkSocket()
 {
     closeSocket();
 }

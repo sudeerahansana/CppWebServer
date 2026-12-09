@@ -1,22 +1,21 @@
-#include "BindingSocket.h"
-using namespace std;
+#include <webcore/net/BindingSocket.h>
+#include <iostream>
 
 //Constructor for BindingSocket Class
-Networking::BindingSocket::BindingSocket(int domain, int service, int protocol, int port, u_long networkInterface)
+webcore::net::BindingSocket::BindingSocket(int domain, int service, int protocol, int port, u_long networkInterface)
     : NetworkSocket(domain, service, protocol, port, networkInterface) 
 {
     //Establish Connection
     int bindResult = networkConnect(getSocket(), getAddress());
     testConnection(bindResult);
-    cout << "Binding Socket Connection Successful!" << endl;
+    std::cout << "Binding Socket Connection Successful!" << std::endl;
 }
 
 //Definition of networkConnect function for BindingSocket Class
-int Networking::BindingSocket::networkConnect(int sockFd, const struct sockaddr_in& address) 
+int webcore::net::BindingSocket::networkConnect(native_handle_t  sockFd, const struct sockaddr_in& address) 
 {
     int opt = 1;
-    int optResult = setsockopt(
-        static_cast<SOCKET>(sockFd),
+    int optResult = setsockopt(sockFd,
         SOL_SOCKET,
         SO_EXCLUSIVEADDRUSE,
         reinterpret_cast<const char*>(&opt),

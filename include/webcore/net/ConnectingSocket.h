@@ -1,9 +1,8 @@
 #pragma once
 
-#include <iostream>
-#include "NetworkSocket.h"
+#include <webcore/net/NetworkSocket.h>
 
-namespace Networking
+namespace webcore::net
 {
     class ConnectingSocket : public NetworkSocket
     {    
@@ -12,6 +11,6 @@ namespace Networking
             ConnectingSocket(int domain, int service, int protocol, int port, u_long networkInterface);
                         
             //Virtual function from parent class to connect to a network.
-            int networkConnect(int sock, const struct sockaddr_in& address) override;
+            int networkConnect(native_handle_t  sock, const struct sockaddr_in& address) override;
     };
 }

@@ -1,8 +1,8 @@
 #pragma once
 
-#include "BindingSocket.h"
+#include <webcore/net/BindingSocket.h>
 
-namespace Networking
+namespace webcore::net
 {
     class ListeningSocket : public BindingSocket
     {

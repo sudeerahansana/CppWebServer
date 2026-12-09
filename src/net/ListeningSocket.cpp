@@ -1,15 +1,15 @@
-#include "ListeningSocket.h"
-using namespace std;
+#include <webcore/net/ListeningSocket.h>
+#include <iostream>
 
-Networking::ListeningSocket::ListeningSocket(int domain, int service, int protocol, int port, u_long networkInterface, int backlog)
+webcore::net::ListeningSocket::ListeningSocket(int domain, int service, int protocol, int port, u_long networkInterface, int backlog)
     : BindingSocket(domain, service, protocol, port, networkInterface), m_backlog(backlog)
 {
     startListening();
     testConnection(m_listenSocket);
-    cout << "Listening Socket Connection Successful!" << endl;
+    std::cout << "Listening Socket Connection Successful!" << std::endl;
 }
 
-void Networking::ListeningSocket::startListening()
+void webcore::net::ListeningSocket::startListening()
 {
     //Start listening for incoming connections
     m_listenSocket = listen(getSocket(), m_backlog);

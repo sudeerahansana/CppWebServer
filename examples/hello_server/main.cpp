@@ -4,11 +4,11 @@
 using namespace std;
 
 int main(){
-    /* cout << "Starting ..." << endl;
-    cout << "Binding Socket ..." << endl;
-    webcore::net::BindingSocket bindSocket = webcore::net::BindingSocket(AF_INET, SOCK_STREAM, 0, 80, INADDR_ANY);
-    cout << "Listening Socket ..." << endl;
-    webcore::net::ListeningSocket listenSocket = webcore::net::ListeningSocket(AF_INET, SOCK_STREAM, 0, 81, INADDR_ANY,10); */
+    // cout << "Starting ..." << endl;
+    // cout << "Binding Socket ..." << endl;
+    // webcore::net::BindingSocket bindSocket = webcore::net::BindingSocket(AF_INET, SOCK_STREAM, 0, 80, INADDR_ANY);
+    // cout << "Listening Socket ..." << endl;
+    // webcore::net::ListeningSocket listenSocket = webcore::net::ListeningSocket(AF_INET, SOCK_STREAM, 0, 81, INADDR_ANY,10);
 
     // try
     // {
@@ -21,17 +21,17 @@ int main(){
     // }
     // return 0;
 
-    try
-    {
-        webcore::net::BindingSocket a(AF_INET, SOCK_STREAM, 0, 8081, INADDR_ANY);
-        webcore::net::BindingSocket b(std::move(a));
+    // try
+    // {
+    //     webcore::net::BindingSocket a(AF_INET, SOCK_STREAM, 0, 8081, INADDR_ANY);
+    //     webcore::net::BindingSocket b(std::move(a));
 
-        std::cout << "a is empty: " << (a.getSocket() == webcore::net::invalid_handle) << "\n";
-        std::cout << "b is empty: " << (b.getSocket() == webcore::net::invalid_handle) << "\n";
-    }
-    catch (const std::system_error& e)
-    {
-        std::cerr << e.what() << "\n";
-        return 1;
-    }
+    //     std::cout << "a is empty: " << (a.getSocket() == webcore::net::invalid_handle) << "\n";
+    //     std::cout << "b is empty: " << (b.getSocket() == webcore::net::invalid_handle) << "\n";
+    // }
+    // catch (const std::system_error& e)
+    // {
+    //     std::cerr << e.what() << "\n";
+    //     return 1;
+    // }
 }

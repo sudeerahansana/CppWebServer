@@ -29,8 +29,9 @@ namespace webcore::net
 
             virtual ~NetworkSocket();
 
-            //Virtual Function to connect to a network.
-            virtual int networkConnect(native_handle_t  sock, const struct sockaddr_in& address) = 0;
+            void bind(const sockaddr_in& address);
+            void listen(int backlog);
+            void connect(const sockaddr_in& address);
             
             //Member Functions
             void testConnection(int connToTest); //Better to call right after socket operation to check for errors in socket creation and connection

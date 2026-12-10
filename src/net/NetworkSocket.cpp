@@ -85,6 +85,26 @@ webcore::net::NetworkSocket& webcore::net::NetworkSocket::operator=(NetworkSocke
     return *this;
 }
 
+void webcore::net::NetworkSocket::bind(const sockaddr_in& address)
+{
+    int opt = 1;
+    testConnection(setsockopt(m_sock, SOL_SOCKET, SO_EXCLUSIVEADDRUSE,
+                              reinterpret_cast<const char*>(&opt), static_cast<int>(sizeof(opt))));
+    testConnection(::bind(m_sock, reinterpret_cast<const sockaddr*>(&address),
+                          static_cast<int>(sizeof(address))));
+}
+
+void webcore::net::NetworkSocket::listen(int backlog)
+{
+    testConnection(::listen(m_sock, backlog));
+}
+
+void webcore::net::NetworkSocket::connect(const sockaddr_in& address)
+{
+    testConnection(::connect(m_sock, reinterpret_cast<const sockaddr*>(&address),
+                             static_cast<int>(sizeof(address))));
+}
+
 //Test Connection Function to Check for Errors in Socket Creation and Connection
 void webcore::net::NetworkSocket::testConnection(int connToTest)
 {

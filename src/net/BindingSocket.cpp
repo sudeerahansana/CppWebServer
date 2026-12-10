@@ -1,5 +1,4 @@
 #include <webcore/net/BindingSocket.h>
-#include <iostream>
 
 //Constructor for BindingSocket Class
 webcore::net::BindingSocket::BindingSocket(int domain, int service, int protocol, int port, u_long networkInterface)

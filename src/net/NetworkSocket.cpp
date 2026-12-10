@@ -1,5 +1,4 @@
 #include <webcore/net/NetworkSocket.h>
-#include <iostream>
 #include <system_error>
 #include <utility>
 
@@ -39,7 +38,6 @@ namespace webcore::net::detail {
             }
 
             ~WinsockGuard() {
-                std::cout << "Cleaning up Winsock resources..." << std::endl;
                 if (initialized_) {
                     WSACleanup();
                 }

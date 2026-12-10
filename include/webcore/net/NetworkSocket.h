@@ -16,6 +16,7 @@ namespace webcore::net
 
             //Member Functions
             void closeSocket();
+            void throwIfSocketError(int result) const;
 
         public:
             //Constructor
@@ -33,11 +34,8 @@ namespace webcore::net
             void listen(int backlog);
             void connect(const sockaddr_in& address);
             
-            //Member Functions
-            void testConnection(int connToTest); //Better to call right after socket operation to check for errors in socket creation and connection
-
             //Getters
-            struct sockaddr_in getAddress();
-            native_handle_t  getSocket();
+            [[nodiscard]] native_handle_t getSocket() const noexcept;
+            [[nodiscard]] const sockaddr_in& getAddress() const noexcept;
     };
 }

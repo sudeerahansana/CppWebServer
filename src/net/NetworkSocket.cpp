@@ -88,28 +88,28 @@ webcore::net::NetworkSocket& webcore::net::NetworkSocket::operator=(NetworkSocke
 void webcore::net::NetworkSocket::bind(const sockaddr_in& address)
 {
     int opt = 1;
-    testConnection(setsockopt(m_sock, SOL_SOCKET, SO_EXCLUSIVEADDRUSE,
+    throwIfSocketError(setsockopt(m_sock, SOL_SOCKET, SO_EXCLUSIVEADDRUSE,
                               reinterpret_cast<const char*>(&opt), static_cast<int>(sizeof(opt))));
-    testConnection(::bind(m_sock, reinterpret_cast<const sockaddr*>(&address),
+    throwIfSocketError(::bind(m_sock, reinterpret_cast<const sockaddr*>(&address),
                           static_cast<int>(sizeof(address))));
 }
 
 void webcore::net::NetworkSocket::listen(int backlog)
 {
-    testConnection(::listen(m_sock, backlog));
+    throwIfSocketError(::listen(m_sock, backlog));
 }
 
 void webcore::net::NetworkSocket::connect(const sockaddr_in& address)
 {
-    testConnection(::connect(m_sock, reinterpret_cast<const sockaddr*>(&address),
+    throwIfSocketError(::connect(m_sock, reinterpret_cast<const sockaddr*>(&address),
                              static_cast<int>(sizeof(address))));
 }
 
 //Test Connection Function to Check for Errors in Socket Creation and Connection
-void webcore::net::NetworkSocket::testConnection(int connToTest)
+void webcore::net::NetworkSocket::throwIfSocketError(int result) const
 {
     //Check if the socket or connection, created properly, if not print error and exit
-    if (connToTest < 0)
+    if (result < 0)
     {
         #ifdef _WIN32
                 int err = WSAGetLastError();
@@ -124,19 +124,14 @@ void webcore::net::NetworkSocket::testConnection(int connToTest)
 }
 
 //Getters for NetworkSocket Class
-struct sockaddr_in webcore::net::NetworkSocket::getAddress()
-{
-    return m_address;
-}
+const sockaddr_in& webcore::net::NetworkSocket::getAddress() const noexcept { return m_address; }
 
 // The return type is written as webcore::net::native_handle_t (not just native_handle_t)
 // because the compiler reads the return type BEFORE it sees "webcore::net::NetworkSocket::".
 // Class/namespace scope only starts at the qualified name, so an unqualified
 // return type would be looked up in the global namespace and not found.
-webcore::net::native_handle_t webcore::net::NetworkSocket::getSocket()
-{
-    return m_sock;
-}
+webcore::net::native_handle_t webcore::net::NetworkSocket::getSocket() const noexcept { return m_sock; }
+
 
 // In NetworkSocket implementation (.cpp)
 void webcore::net::NetworkSocket::closeSocket()

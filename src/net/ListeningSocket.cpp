@@ -2,7 +2,7 @@
 #include <iostream>
 
 webcore::net::ListeningSocket::ListeningSocket(int domain, int service, int protocol, int port, u_long networkInterface, int backlog)
-    : BindingSocket(domain, service, protocol, port, networkInterface), m_backlog(backlog)
+    : BindingSocket(domain, service, protocol, port, networkInterface)
 {
-    listen(m_backlog);
+    listen(backlog); 
 }

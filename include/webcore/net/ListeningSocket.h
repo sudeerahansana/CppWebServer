@@ -6,9 +6,6 @@ namespace webcore::net
 {
     class ListeningSocket : public BindingSocket
     {
-    private:
-        int m_backlog;  //Maximum number of pending connections for the listening socket
-        int m_listenSocket;  //Socket descriptor for the listening socket
 
     public:
         //Constructor for ListeningSocket Class

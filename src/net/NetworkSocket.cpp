@@ -1,6 +1,7 @@
 #include <webcore/net/NetworkSocket.h>
 #include <iostream>
 #include <system_error>
+#include <utility>
 
 namespace webcore::net::detail {
 
@@ -65,6 +66,23 @@ webcore::net::NetworkSocket::NetworkSocket(int domain, int type, int protocol, i
     if (m_sock == invalid_handle) {
         throw std::system_error(WSAGetLastError(), std::system_category(), "socket creation failed");
     }
+}
+
+webcore::net::NetworkSocket::NetworkSocket(NetworkSocket&& other) noexcept
+    : m_address(other.m_address),
+      m_sock(std::exchange(other.m_sock, invalid_handle)) //sets other.m_sock to invalid_handle and returns the old value of invalid_handle
+{
+}
+
+webcore::net::NetworkSocket& webcore::net::NetworkSocket::operator=(NetworkSocket&& other) noexcept
+{
+    if (this != &other)
+    {
+        closeSocket();                                   // release what we own first
+        m_address = other.m_address;
+        m_sock = std::exchange(other.m_sock, invalid_handle);
+    }
+    return *this;
 }
 
 //Test Connection Function to Check for Errors in Socket Creation and Connection

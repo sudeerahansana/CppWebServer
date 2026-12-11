@@ -2,7 +2,7 @@
 #include <iostream>
 #include <cstring>
 
-webcore::server::HttpServer::HttpServer(int domain, int service, int protocol, int port, u_long networkInterface, int bklg)
+webcore::server::HttpServer::HttpServer(int domain, int service, int protocol, std::uint16_t port, std::uint32_t networkInterface, int bklg)
     : Server(domain, service, protocol, port, networkInterface, bklg) 
 {
     launch();

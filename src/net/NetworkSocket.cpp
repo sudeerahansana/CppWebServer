@@ -47,7 +47,7 @@ namespace webcore::net::detail {
 
 
 //Default Constructor for NetworkSocket Class
-webcore::net::NetworkSocket::NetworkSocket(int domain, int type, int protocol, int port, u_long networkInterface)
+webcore::net::NetworkSocket::NetworkSocket(int domain, int type, int protocol, std::uint16_t port, std::uint32_t networkInterface)
 {
     const auto& wsa = detail::WinsockGuard::instance();
     if (!wsa.isInitialized()) {
@@ -55,7 +55,7 @@ webcore::net::NetworkSocket::NetworkSocket(int domain, int type, int protocol, i
     }
 
     //Define Address Structure for Socket Binding
-    m_address.sin_family = domain;
+    m_address.sin_family = static_cast<decltype(m_address.sin_family)>(domain);
     m_address.sin_port = htons(port); //htons() to consistent header interpretation across different Host CPU architectures (Little Endian vs Big Endian)
     m_address.sin_addr.s_addr = htonl(networkInterface);
     

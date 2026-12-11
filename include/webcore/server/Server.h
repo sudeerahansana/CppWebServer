@@ -1,6 +1,7 @@
 #pragma once
 
 #include <webcore/net/ListeningSocket.h>
+#include <cstdint>
 
 namespace webcore::server
 {
@@ -14,7 +15,7 @@ namespace webcore::server
         
         public:
             //Constructor for Server Class
-            Server(int domain, int service, int protocol, int port, u_long networkInterface, int bklg);
+            Server(int domain, int service, int protocol, std::uint16_t port, std::uint32_t networkInterface, int bklg);
             virtual void launch() =0;  //Function to launch the server (to be implemented in derived classes, otherwise it will call functions from the base class)
             webcore::net::ListeningSocket* getListeningSocket();  //Getter for the ListeningSocket object
     };

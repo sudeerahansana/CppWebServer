@@ -1,6 +1,7 @@
 #pragma once
 
 #include <webcore/net/BindingSocket.h>
+#include <cstdint>
 
 namespace webcore::net
 {
@@ -9,7 +10,7 @@ namespace webcore::net
 
     public:
         //Constructor for ListeningSocket Class
-        ListeningSocket(int domain, int service, int protocol, int port, u_long networkInterface, int backlog);
+        ListeningSocket(int domain, int service, int protocol, std::uint16_t port, std::uint32_t networkInterface, int backlog);
     };
 }
 

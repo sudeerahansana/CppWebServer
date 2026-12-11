@@ -1,6 +1,7 @@
 #pragma once
 
 #include <webcore/server/Server.h>
+#include <cstdint>
 
 namespace webcore::server
 {
@@ -16,7 +17,7 @@ namespace webcore::server
         
         public:
             //Constructor for HttpServer Class
-            HttpServer(int domain, int service, int protocol, int port, u_long networkInterface, int bklg);
+            HttpServer(int domain, int service, int protocol, std::uint16_t port, std::uint32_t networkInterface, int bklg);
             void launch() override;  //Override the launch function to start the HTTP server
     };
 }

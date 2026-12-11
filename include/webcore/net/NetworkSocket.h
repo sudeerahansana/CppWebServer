@@ -2,6 +2,7 @@
 
 #include <winsock2.h>
 #include <ws2tcpip.h>
+#include <cstdint>
 
 namespace webcore::net
 {
@@ -11,7 +12,7 @@ namespace webcore::net
     {
         private:
             //Member Variables
-            struct sockaddr_in m_address;  //Type [struct sockaddr_in] for C compatibility 
+            struct sockaddr_in m_address {};  //Type [struct sockaddr_in] for C compatibility 
             native_handle_t m_sock = invalid_handle;   // initialized in-class
 
             //Member Functions
@@ -20,7 +21,7 @@ namespace webcore::net
 
         public:
             //Constructor
-            NetworkSocket(int domain, int type, int protocol, int port, u_long networkInterface);
+            NetworkSocket(int domain, int type, int protocol, std::uint16_t port, std::uint32_t networkInterface);
             
             NetworkSocket(const NetworkSocket&) = delete;
             NetworkSocket& operator=(const NetworkSocket&) = delete;

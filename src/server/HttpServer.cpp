@@ -10,10 +10,10 @@ webcore::server::HttpServer::HttpServer(int domain, int service, int protocol, s
 
 void webcore::server::HttpServer::accepter()
 {
-    struct sockaddr_in address=getListeningSocket()->getAddress();
+    struct sockaddr_in address=getListeningSocket().getAddress();
     int addrlen = sizeof(address);
     //Accept incoming connection
-    m_newSocket = accept(getListeningSocket()->getSocket(), reinterpret_cast<struct sockaddr*>(&address),  reinterpret_cast<socklen_t*>(&addrlen));
+    m_newSocket = accept(getListeningSocket().getSocket(), reinterpret_cast<struct sockaddr*>(&address),  reinterpret_cast<socklen_t*>(&addrlen));
     recv(m_newSocket, m_buffer, sizeof(m_buffer), 0);
 }
 

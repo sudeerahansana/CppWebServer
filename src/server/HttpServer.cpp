@@ -12,7 +12,11 @@ void webcore::server::HttpServer::accepter()
     int addrlen = sizeof(address);
     //Accept incoming connection
     m_newSocket = accept(getListeningSocket().getSocket(), reinterpret_cast<struct sockaddr*>(&address),  reinterpret_cast<socklen_t*>(&addrlen));
-    recv(m_newSocket, m_buffer, sizeof(m_buffer), 0);
+    if (m_newSocket == webcore::net::invalid_handle)
+        return;   // transient failure, launch() will skip this round
+
+    const int received = recv(m_newSocket, m_buffer, static_cast<int>(sizeof(m_buffer)) - 1, 0);
+    m_buffer[received > 0 ? received : 0] = '\0';    
 }
 
 void webcore::server::HttpServer::handler()
@@ -36,6 +40,8 @@ void webcore::server::HttpServer::launch()
     while (true)
     {
         accepter();
+        if (m_newSocket == webcore::net::invalid_handle)
+            continue;
         handler();
         responder();
     }

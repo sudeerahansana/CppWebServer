@@ -15,7 +15,7 @@ namespace webcore::net
             native_handle_t m_sock = invalid_handle;   // initialized in-class
 
             //Member Functions
-            void closeSocket();
+            void closeSocket() noexcept;
             void throwIfSocketError(int result) const;
 
         public:

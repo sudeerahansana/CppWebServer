@@ -130,25 +130,11 @@ const sockaddr_in& webcore::net::NetworkSocket::getAddress() const noexcept { re
 // return type would be looked up in the global namespace and not found.
 webcore::net::native_handle_t webcore::net::NetworkSocket::getSocket() const noexcept { return m_sock; }
 
-
-// In NetworkSocket implementation (.cpp)
-void webcore::net::NetworkSocket::closeSocket()
+void webcore::net::NetworkSocket::closeSocket() noexcept
 {
-    /* SOCKET rawSock = static_cast<SOCKET>(m_sock);
-    if (rawSock != INVALID_SOCKET) {
-        // 1. Unconnected/listening sockets may return WSAENOTCONN (10057) on shutdown().
-        // 2. Not thread-safe if another thread uses/closes the socket concurrently or reuses the handle.
-        // 3. Fails with WSANOTINITIALISED (10093) if ~WinsockGuard() runs before ~NetworkSocket().
-
-        // Listening/unbound sockets may return WSAENOTCONN (10057) on shutdown; ignore if not connected.
-        shutdown(rawSock, SD_BOTH);
-        closesocket(rawSock);
-        m_sock = static_cast<int>(INVALID_SOCKET);
-    } */
-
-    if (m_sock != invalid_handle) {
-        shutdown(m_sock, SD_BOTH);
-        closesocket(m_sock);
+    if (m_sock != invalid_handle)
+    {
+        ::closesocket(m_sock);
         m_sock = invalid_handle;
     }
 }

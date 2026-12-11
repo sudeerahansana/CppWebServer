@@ -13,6 +13,8 @@ int main(){
     try
     {
         webcore::server::HttpServer httpServer(AF_INET, SOCK_STREAM, 0, 80, INADDR_ANY, 10);
+        std::cout << "HTTP server listening on port 80\n";
+        httpServer.launch();
     }
     catch (const std::system_error& e)
     {

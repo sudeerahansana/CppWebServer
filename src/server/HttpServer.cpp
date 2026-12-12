@@ -28,9 +28,14 @@ void webcore::server::HttpServer::handler()
 
 void webcore::server::HttpServer::responder()
 {
-    //Send response back to client
-    const char* httpResponse = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 13\r\n\r\nHello, World!";
-    send(m_newSocket, httpResponse, strlen(httpResponse), 0);
+    const std::string body = "Hello, World!";
+    const std::string response =
+        "HTTP/1.1 200 OK\r\n"
+        "Content-Type: text/plain\r\n"
+        "Content-Length: " + std::to_string(body.size()) + "\r\n"
+        "\r\n" + body;
+
+    send(m_newSocket, response.data(), static_cast<int>(response.size()), 0);
     closesocket(m_newSocket);
 }
 

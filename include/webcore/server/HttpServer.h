@@ -14,7 +14,7 @@ namespace webcore::server
             void accepter() override;  //Override the accepter function to accept incoming HTTP connections
             void handler() override;  //Override the handler function to handle incoming HTTP requests
             void responder() override;  //Override the responder function to send HTTP responses back to clients
-        
+
         public:
             //Constructor for HttpServer Class
             HttpServer(int domain, int service, int protocol, std::uint16_t port, std::uint32_t networkInterface, int bklg);

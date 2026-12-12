@@ -26,6 +26,21 @@ void webcore::server::HttpServer::handler()
     std::cout << m_buffer << std::endl;
 }
 
+// Returns false if the connection failed before everything was sent.
+bool sendAll(webcore::net::native_handle_t sock, const char* data, std::size_t size)
+{
+    std::size_t sent = 0;
+    while (sent < size)
+    {
+        //On a stream socket, send can accept only part of the data and tell you how much
+        const int n = send(sock, data + sent, static_cast<int>(size - sent), 0);
+        if (n <= 0)
+            return false;
+        sent += static_cast<std::size_t>(n);
+    }
+    return true;
+}
+
 void webcore::server::HttpServer::responder()
 {
     const std::string body = "Hello, World!";
@@ -35,7 +50,7 @@ void webcore::server::HttpServer::responder()
         "Content-Length: " + std::to_string(body.size()) + "\r\n"
         "\r\n" + body;
 
-    send(m_newSocket, response.data(), static_cast<int>(response.size()), 0);
+    sendAll(m_newSocket, response.data(), response.size());   // if the client is gone, just close
     closesocket(m_newSocket);
 }
 
